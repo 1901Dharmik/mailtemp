@@ -1,0 +1,474 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-neutral-white: var(--neutral-white);
+  --color-neutral-background: var(--neutral-background);
+  --color-neutral-disabled: var(--neutral-disabled);
+  --color-neutral-stroke: var(--neutral-stroke);
+  --color-neutral-sub-content: var(--neutral-sub-content);
+  --color-neutral-content: var(--neutral-content);
+  --color-neutral-text: var(--neutral-text);
+
+  --color-primary-light: var(--primary-light);
+  --color-primary-stroke: var(--primary-stroke);
+  --color-primary-mild: var(--primary-mild);
+  --color-primary-brand: var(--primary-brand);
+  --color-primary-hover: var(--primary-hover);
+
+  --color-error-bg: var(--error-bg);
+  --color-error-content: var(--error-content);
+  --color-error-header: var(--error-header);
+
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-content: var(--warning-content);
+  --color-warning-header: var(--warning-header);
+
+  --color-success-bg: var(--success-bg);
+  --color-success-content: var(--success-content);
+  --color-success-header: var(--success-header);
+
+  --color-prediction-bg: var(--prediction-bg);
+  --color-prediction-content: var(--prediction-content);
+  --color-prediction-header: var(--prediction-header);
+
+  --color-canvas: var(--canvas);
+  --color-panel-field: var(--panel-field);
+  --shadow-frame: var(--shadow-frame);
+  --shadow-toolbar: var(--shadow-toolbar);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+:root {
+  --radius: 0.5rem;
+
+  --neutral-white: #ffffff;
+  --neutral-background: #f9fafb;
+  --neutral-disabled: #dee2e5;
+  --neutral-stroke: #e0e0e0;
+  --neutral-sub-content: #979797;
+  --neutral-content: #646464;
+  --neutral-text: #000000;
+
+  --primary-light: #eff6ff;
+  --primary-stroke: #bfdbfe;
+  --primary-mild: #60a5fa;
+  --primary-brand: #0563e6;
+  --primary-hover: #0051c3;
+
+  --error-bg: #fff5f6;
+  --error-content: #d92d20;
+  --error-header: #c52031;
+
+  --warning-bg: #fff8e5;
+  --warning-content: #d9a541;
+  --warning-header: #dc9203;
+
+  --success-bg: #ecfdf3;
+  --success-content: #039855;
+  --success-header: #027a48;
+
+  --prediction-bg: #e7f1ff;
+  --prediction-content: #3a84ec;
+  --prediction-header: #1361ce;
+
+  --canvas: #f0f1f3;
+  --panel-field: #f5f5f5;
+  --shadow-frame: 0 0 0 1px rgb(0 0 0 / 0.06), 0 2px 8px rgb(0 0 0 / 0.06);
+  --shadow-toolbar: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 4px 14px rgb(0 0 0 / 0.14);
+
+  --background: var(--neutral-white);
+  --foreground: var(--neutral-text);
+  --card: var(--neutral-white);
+  --card-foreground: var(--neutral-text);
+  --popover: var(--neutral-white);
+  --popover-foreground: var(--neutral-text);
+  --primary: var(--primary-brand);
+  --primary-foreground: var(--neutral-white);
+  --secondary: var(--neutral-background);
+  --secondary-foreground: var(--neutral-text);
+  --muted: #f8f8f8;
+  --muted-foreground: var(--neutral-sub-content);
+  --accent: var(--primary-light);
+  --accent-foreground: var(--primary-hover);
+  --destructive: var(--error-content);
+  --destructive-foreground: #ffffff;
+  --border: var(--neutral-stroke);
+  --input: var(--neutral-stroke);
+  --ring: var(--primary-stroke);
+
+  --chart-1: var(--primary-brand);
+  --chart-2: var(--prediction-content);
+  --chart-3: var(--success-content);
+  --chart-4: var(--warning-content);
+  --chart-5: #4f7d97;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #4d4d4d;
+  --sidebar-primary: var(--primary-brand);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f2f2f2;
+  --sidebar-accent-foreground: #000000;
+  --sidebar-border: var(--neutral-stroke);
+  --sidebar-ring: var(--primary-stroke);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  html {
+    font-family: var(--font-sans);
+  }
+}
+
+/* Email builder canvas: mirrors the inline styles the exported email carries. */
+@layer components {
+  .email-rich p {
+    margin: 0 0 12px;
+  }
+  .email-rich ul,
+  .email-rich ol {
+    margin: 0 0 12px;
+    padding-left: 22px;
+  }
+  .email-rich ul {
+    list-style: disc;
+  }
+  .email-rich ol {
+    list-style: decimal;
+  }
+  .email-rich li p {
+    margin: 0;
+  }
+  .email-rich h2 {
+    margin: 0 0 10px;
+    font-size: 22px;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+  .email-rich h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+  .email-rich blockquote {
+    margin: 0 0 12px;
+    padding-left: 12px;
+    border-left: 3px solid var(--neutral-disabled);
+  }
+  .email-rich a {
+    color: var(--email-link);
+    text-decoration: underline;
+  }
+}
+
+/* Rich text in forms: the extra elements the full text editor can add. */
+@layer components {
+  .form-rich h1 {
+    margin: 0 0 12px;
+    font-size: 28px;
+    line-height: 1.25;
+    font-weight: 700;
+  }
+  .form-rich code {
+    border-radius: 4px;
+    background: var(--muted);
+    padding: 1px 4px;
+    font-family: ui-monospace, monospace;
+    font-size: 0.9em;
+  }
+  .form-rich pre {
+    margin: 0 0 12px;
+    overflow-x: auto;
+    border-radius: 6px;
+    background: var(--muted);
+    padding: 12px;
+  }
+  .form-rich pre code {
+    background: none;
+    padding: 0;
+  }
+  .form-rich hr {
+    margin: 12px 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+  .form-rich mark {
+    border-radius: 2px;
+    background: #fde68a;
+    padding: 0 2px;
+  }
+  .form-rich img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 0 12px;
+    border-radius: 6px;
+  }
+  .form-rich img.ProseMirror-selectednode {
+    outline: 2px solid var(--primary);
+  }
+  .form-rich table {
+    width: 100%;
+    margin: 0 0 12px;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .form-rich th,
+  .form-rich td {
+    position: relative;
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    vertical-align: top;
+    text-align: left;
+  }
+  .form-rich th {
+    background: var(--muted);
+    font-weight: 600;
+  }
+  .form-rich th p,
+  .form-rich td p {
+    margin: 0;
+  }
+  /* Checklists */
+  .form-rich ul[data-type="taskList"] {
+    padding-left: 0;
+    list-style: none;
+  }
+  .form-rich ul[data-type="taskList"] > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .form-rich ul[data-type="taskList"] > li > label {
+    flex: none;
+    margin-top: 3px;
+  }
+  .form-rich ul[data-type="taskList"] > li > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .form-rich ul[data-type="taskList"] > li input {
+    width: 14px;
+    height: 14px;
+    accent-color: var(--primary);
+  }
+  .form-rich li[data-checked="true"] > div {
+    color: var(--muted-foreground);
+    text-decoration: line-through;
+  }
+  /* Notice boxes */
+  .form-rich div[data-callout] {
+    margin: 0 0 12px;
+    border: 1px solid #bfdbfe;
+    border-left-width: 4px;
+    border-radius: 6px;
+    background: #eff6ff;
+    padding: 10px 12px;
+    color: #1e3a8a;
+  }
+  .form-rich div[data-callout="success"] {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+    color: #14532d;
+  }
+  .form-rich div[data-callout="warning"] {
+    border-color: #fde68a;
+    background: #fffbeb;
+    color: #78350f;
+  }
+  .form-rich div[data-callout] > :last-child {
+    margin-bottom: 0;
+  }
+  /* Show/hide sections: <details> when shown, a div with a toggle button while editing */
+  .form-rich details,
+  .form-rich div[data-type="details"] {
+    margin: 0 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+  }
+  .form-rich summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .form-rich details[open] > summary {
+    margin-bottom: 8px;
+  }
+  .form-rich div[data-type="details"] {
+    display: flex;
+    gap: 6px;
+  }
+  .form-rich div[data-type="details"] > button {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    border-radius: 4px;
+    font-size: 10px;
+  }
+  .form-rich div[data-type="details"] > button:hover {
+    background: var(--muted);
+  }
+  .form-rich div[data-type="details"] > button::before {
+    content: "\25B6";
+  }
+  .form-rich div[data-type="details"].is-open > button::before {
+    transform: rotate(90deg);
+  }
+  .form-rich div[data-type="details"] > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .form-rich div[data-type="details"] summary {
+    list-style: none;
+  }
+  .form-rich div[data-type="detailsContent"] {
+    margin-top: 8px;
+  }
+  .form-rich div[data-type="detailsContent"] > :last-child {
+    margin-bottom: 0;
+  }
+  /* Videos */
+  .form-rich div[data-youtube-video] {
+    margin: 0 0 12px;
+  }
+  .form-rich div[data-youtube-video] iframe {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 6px;
+  }
+  .form-rich .tiptap div[data-youtube-video] {
+    cursor: pointer;
+  }
+  .form-rich .tiptap div[data-youtube-video] iframe {
+    pointer-events: none;
+  }
+  .form-rich .tiptap div[data-youtube-video].ProseMirror-selectednode iframe {
+    outline: 2px solid var(--primary);
+  }
+  .form-rich .selectedCell::after {
+    position: absolute;
+    inset: 0;
+    background: var(--primary);
+    opacity: 0.12;
+    content: "";
+    pointer-events: none;
+  }
+}
+
+/* Builder side panels: compact, Figma-like controls. Unlayered so they win over the shared
+   shadcn sizes without restyling the rest of the app. */
+.fg-panel {
+  font-size: 12px;
+}
+.fg-panel input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+.fg-panel textarea,
+.fg-panel button[role="combobox"] {
+  border-color: transparent;
+  border-radius: 5px;
+  background-color: var(--panel-field);
+  box-shadow: none;
+  font-size: 12px;
+}
+.fg-panel input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+.fg-panel button[role="combobox"] {
+  height: 28px;
+}
+.fg-panel input:hover,
+.fg-panel textarea:hover,
+.fg-panel button[role="combobox"]:hover {
+  border-color: var(--border);
+}
+.fg-panel input:focus-visible,
+.fg-panel textarea:focus-visible,
+.fg-panel button[role="combobox"]:focus-visible {
+  border-color: var(--primary);
+  box-shadow: none;
+}
+.fg-panel input.fg-title {
+  background-color: transparent;
+  font-size: 13px;
+  font-weight: 600;
+}
+.fg-panel [role="tablist"] {
+  height: 28px;
+  gap: 2px;
+  padding: 0;
+  background-color: transparent;
+}
+.fg-panel [role="tab"] {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 5px;
+  box-shadow: none;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.fg-panel [role="tab"]:hover {
+  color: var(--foreground);
+}
+.fg-panel [role="tab"][data-state="active"] {
+  background-color: var(--panel-field);
+  color: var(--foreground);
+  font-weight: 600;
+}
