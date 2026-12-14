@@ -1,6 +1,23 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { AlignCenter, AlignLeft, AlignRight, Link2, Plus, Trash2, Unlink2 } from "lucide-react";
+import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  Braces,
+  Link2,
+  Plus,
+  Trash2,
+  Unlink2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -15,36 +32,98 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { BRAND_COLORS, type Align, type Box, type LinkItem } from "@/lib/email-builder";
+import {
+  BUILTIN_VARIABLES,
+  formatVariableToken,
+  type TemplateVariable,
+} from "@/lib/email-builder/variables";
 import { cn } from "@/lib/utils";
 
 /** Colours already used in the email being edited, offered as swatches in every colour picker. */
 const UsedColors = createContext<string[]>([]);
 export const UsedColorsProvider = UsedColors.Provider;
 
+/** Available template variables (built-in + custom), offered in variable-aware text inputs. */
+const TemplateVariablesCtx = createContext<TemplateVariable[]>(BUILTIN_VARIABLES);
+export const TemplateVariablesProvider = TemplateVariablesCtx.Provider;
+
+export function useTemplateVariablesContext(): TemplateVariable[] {
+  return useContext(TemplateVariablesCtx);
+}
+
 export function Field({
   label,
   htmlFor,
+  action,
   children,
 }: {
   label: string;
   htmlFor?: string;
+  action?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={htmlFor} className="text-[11px] font-medium text-neutral-content">
-        {label}
-      </Label>
+      <div className="flex items-center justify-between gap-2">
+        <Label htmlFor={htmlFor} className="text-[11px] font-medium text-neutral-content">
+          {label}
+        </Label>
+        {action}
+      </div>
       {children}
     </div>
   );
 }
 
 export function GroupTitle({ children }: { children: ReactNode }) {
+  return <div className="pt-1 text-[11px] font-semibold text-foreground">{children}</div>;
+}
+
+export function VariablePickerButton({
+  onInsert,
+  label = "Insert variable",
+}: {
+  onInsert: (token: string) => void;
+  label?: string;
+}) {
+  const variables = useTemplateVariablesContext();
+  const custom = variables.filter((v) => v.custom);
+  const builtIn = variables.filter((v) => !v.custom);
   return (
-    <div className="pt-1 text-[11px] font-semibold text-foreground">
-      {children}
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label={label}
+          title={label}
+          className="inline-flex h-5 items-center gap-1 rounded px-1.5 text-[10px] font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
+        >
+          <Braces className="h-3 w-3" />
+          <span>Var</span>
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="max-h-72 w-56 overflow-y-auto">
+        {custom.length > 0 ? (
+          <>
+            <DropdownMenuLabel className="text-[11px]">Custom variables</DropdownMenuLabel>
+            {custom.map((v) => (
+              <DropdownMenuItem key={v.key} onSelect={() => onInsert(formatVariableToken(v.key))}>
+                <span className="min-w-0 flex-1 truncate">{v.label}</span>
+                <code className="ml-2 text-[10px] text-muted-foreground">{`{{${v.key}}}`}</code>
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
+          </>
+        ) : null}
+        <DropdownMenuLabel className="text-[11px]">Built-in variables</DropdownMenuLabel>
+        {builtIn.map((v) => (
+          <DropdownMenuItem key={v.key} onSelect={() => onInsert(formatVariableToken(v.key))}>
+            <span className="min-w-0 flex-1 truncate">{v.label}</span>
+            <code className="ml-2 text-[10px] text-muted-foreground">{`{{${v.key}}}`}</code>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -54,15 +133,30 @@ export function TextField({
   value,
   onChange,
   placeholder,
+  allowVariables = false,
 }: {
   id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  allowVariables?: boolean;
 }) {
   return (
-    <Field label={label} htmlFor={id}>
+    <Field
+      label={label}
+      htmlFor={id}
+      action={
+        allowVariables ? (
+          <VariablePickerButton
+            label={`Insert variable into ${label}`}
+            onInsert={(token) =>
+              onChange(value ? `${value}${value.endsWith(" ") ? "" : " "}${token}` : token)
+            }
+          />
+        ) : undefined
+      }
+    >
       <Input
         id={id}
         value={value}

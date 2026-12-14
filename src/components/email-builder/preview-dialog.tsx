@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Select,
   SelectContent,
@@ -16,8 +17,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { audienceNames, useContacts } from "@/lib/contacts-store";
-import { applyMergeTags } from "@/lib/email-builder";
+import { SAMPLE_RECIPIENTS } from "@/lib/email-builder/predefined-templates";
+import {
+  buildPreviewValues,
+  interpolateVariables,
+  type TemplateVariable,
+} from "@/lib/email-builder/variables";
 
 export function PreviewDialog({
   open,
@@ -25,32 +30,43 @@ export function PreviewDialog({
   html,
   subject,
   preheader,
+  variables,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   html: string;
   subject: string;
   preheader: string;
+  variables: TemplateVariable[];
 }) {
-  const contacts = useContacts();
-  const [audience, setAudience] = useState(audienceNames[0] ?? "");
-  const [contactId, setContactId] = useState("");
+  const [recipientId, setRecipientId] = useState(SAMPLE_RECIPIENTS[0]?.id ?? "");
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
 
-  const inAudience = useMemo(
-    () => contacts.filter((c) => c.audiences.includes(audience)),
-    [contacts, audience],
+  const recipient = SAMPLE_RECIPIENTS.find((r) => r.id === recipientId) ?? SAMPLE_RECIPIENTS[0];
+
+  const { values, fallbacks } = useMemo(() => {
+    const contactOverrides: Record<string, string> = recipient
+      ? {
+          first_name: recipient.firstName,
+          last_name: recipient.lastName,
+          email: recipient.email,
+          city: recipient.city,
+        }
+      : {};
+    const fb: Record<string, string> = {};
+    for (const v of variables) {
+      if (v.fallback) fb[v.key] = v.fallback;
+    }
+    return {
+      values: buildPreviewValues(variables, contactOverrides),
+      fallbacks: fb,
+    };
+  }, [recipient, variables]);
+
+  const rendered = useMemo(
+    () => interpolateVariables(html, values, fallbacks),
+    [fallbacks, html, values],
   );
-  const contact = inAudience.find((c) => c.id === contactId) ?? inAudience[0];
-  const values: Record<string, string> = contact
-    ? {
-        first_name: contact.firstName,
-        last_name: contact.lastName,
-        email: contact.email,
-        city: contact.city,
-      }
-    : {};
-  const rendered = useMemo(() => applyMergeTags(html, values), [html, contact]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -58,46 +74,21 @@ export function PreviewDialog({
         <DialogHeader>
           <DialogTitle>Preview</DialogTitle>
           <DialogDescription>
-            See this email exactly as a contact in each audience would receive it.
+            Preview how this email renders with sample recipient data and your template variables.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
           <div className="space-y-1.5">
-            <Label className="text-xs">Audience</Label>
-            <Select
-              value={audience}
-              onValueChange={(v) => {
-                setAudience(v);
-                setContactId("");
-              }}
-            >
-              <SelectTrigger aria-label="Audience">
-                <SelectValue />
+            <Label className="text-xs">Sample recipient</Label>
+            <Select value={recipient?.id ?? ""} onValueChange={setRecipientId}>
+              <SelectTrigger aria-label="Sample recipient">
+                <SelectValue placeholder="Choose sample recipient" />
               </SelectTrigger>
               <SelectContent>
-                {audienceNames.map((name) => (
-                  <SelectItem key={name} value={name}>
-                    {name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs">Preview as</Label>
-            <Select
-              value={contact?.id ?? ""}
-              onValueChange={setContactId}
-              disabled={inAudience.length === 0}
-            >
-              <SelectTrigger aria-label="Preview as">
-                <SelectValue placeholder="No contacts in this audience" />
-              </SelectTrigger>
-              <SelectContent>
-                {inAudience.slice(0, 50).map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {[c.firstName, c.lastName].filter(Boolean).join(" ") || c.email} · {c.email}
+                {SAMPLE_RECIPIENTS.map((r) => (
+                  <SelectItem key={r.id} value={r.id}>
+                    {r.firstName} {r.lastName} · {r.email} ({r.segment})
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -124,14 +115,16 @@ export function PreviewDialog({
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border">
           <div className="border-b border-border bg-muted/50 px-4 py-2.5 text-xs">
             <div className="truncate text-sm font-semibold text-foreground">
-              {applyMergeTags(subject, values) || "(no subject)"}
+              {interpolateVariables(subject, values, fallbacks) || "(no subject)"}
             </div>
-            <div className="truncate text-neutral-content">{applyMergeTags(preheader, values)}</div>
+            <div className="truncate text-neutral-content">
+              {interpolateVariables(preheader, values, fallbacks)}
+            </div>
             <div className="mt-0.5 truncate text-muted-foreground">
-              to {contact?.email ?? "recipient@example.com"}
+              to {recipient?.email ?? "recipient@example.com"}
             </div>
           </div>
-          <div className="flex-1 overflow-auto bg-muted">
+          <ScrollArea className="h-[60vh] bg-muted">
             <iframe
               title="Email preview"
               sandbox=""
@@ -139,7 +132,7 @@ export function PreviewDialog({
               className="mx-auto block h-[60vh] border-0 bg-white"
               style={{ width: device === "mobile" ? 375 : "100%" }}
             />
-          </div>
+          </ScrollArea>
         </div>
       </DialogContent>
     </Dialog>

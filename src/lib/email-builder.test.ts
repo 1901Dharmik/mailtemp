@@ -387,7 +387,9 @@ describe("plain-text and Mailchimp exports", () => {
       toMailchimpMergeTags(
         "{{first_name}} {{ last_name }} {{email}} {{phone}} {{city}} {{company}} {{unsubscribe_url}} {{unknown}}",
       ),
-    ).toBe("*|FNAME|* *|LNAME|* *|EMAIL|* *|PHONE|* *|CITY|* *|LIST:COMPANY|* *|UNSUB|* {{unknown}}");
+    ).toBe(
+      "*|FNAME|* *|LNAME|* *|EMAIL|* *|PHONE|* *|CITY|* *|LIST:COMPANY|* *|UNSUB|* {{unknown}}",
+    );
   });
 });
 
@@ -448,7 +450,9 @@ describe("WordPress-style design controls", () => {
     const spaced = { ...plain, margin: box(12, 30), background: "#ff0000" };
     const html = renderBlockHtml(spaced, blankDoc().settings);
     expect(html).toContain('<td style="padding:12px 30px 12px 30px"><table');
-    expect(html.indexOf("padding:12px 30px")).toBeLessThan(html.indexOf("background-color:#ff0000"));
+    expect(html.indexOf("padding:12px 30px")).toBeLessThan(
+      html.indexOf("background-color:#ff0000"),
+    );
   });
 
   it("keeps columns side by side on phones when stacking is switched off", () => {
@@ -459,7 +463,11 @@ describe("WordPress-style design controls", () => {
   });
 
   it("realigns an element on phones and adds its class name", () => {
-    const block = { ...createBlock("heading"), mobileAlign: "center" as const, cssClass: 'promo"><x' };
+    const block = {
+      ...createBlock("heading"),
+      mobileAlign: "center" as const,
+      cssClass: 'promo"><x',
+    };
     const html = renderEmailHtml(docWith(block), meta);
     expect(html).toContain('class="promox sj-ma-center"');
     expect(html).toContain(".sj-ma-center,.sj-ma-center *{text-align:center!important}");
@@ -526,17 +534,32 @@ describe("WordPress-style design controls", () => {
   it("turns any element into a card and back to plain", () => {
     const [plain, card] = BOX_VARIATIONS;
     const carded = applyVariation(createBlock("text"), card!);
-    expect(carded).toMatchObject({ background: "#ffffff", borderWidth: 1, boxRadius: 12, shadow: 8 });
-    expect(applyVariation(carded, plain!)).toMatchObject({ background: "", borderWidth: 0, shadow: 0 });
+    expect(carded).toMatchObject({
+      background: "#ffffff",
+      borderWidth: 1,
+      boxRadius: 12,
+      shadow: 8,
+    });
+    expect(applyVariation(carded, plain!)).toMatchObject({
+      background: "",
+      borderWidth: 0,
+      shadow: 0,
+    });
   });
 
   it("fills in the new controls for designs saved before this version", () => {
     const old = docWith(createBlock("heading"));
-    const raw = JSON.parse(JSON.stringify(old)) as Record<string, any>;
-    delete raw.sections[0].stackOnMobile;
-    delete raw.sections[0].columns[0].blocks[0].margin;
+    const raw = JSON.parse(JSON.stringify(old)) as {
+      sections: Array<{
+        stackOnMobile?: boolean;
+        columns: Array<{ blocks: Array<{ margin?: unknown }> }>;
+      }>;
+      settings: { customCss?: string };
+    };
+    delete raw.sections[0]!.stackOnMobile;
+    delete raw.sections[0]!.columns[0]!.blocks[0]!.margin;
     delete raw.settings.customCss;
-    const doc = normalizeDoc(raw as EmailDoc);
+    const doc = normalizeDoc(raw as unknown as EmailDoc);
     expect(doc.sections[0]!.stackOnMobile).toBe(true);
     expect(doc.sections[0]!.columns[0]!.blocks[0]!.margin).toEqual(box(0, 0));
     expect(doc.settings.customCss).toBe("");

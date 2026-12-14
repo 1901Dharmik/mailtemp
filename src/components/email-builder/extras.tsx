@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   EMAIL_STARTERS,
   renderEmailHtml,
@@ -133,24 +134,26 @@ export function ChecksButton({
           </div>
         </div>
         {issues.length ? (
-          <ul className="max-h-80 overflow-y-auto p-1.5">
-            {issues.map((issue) => (
-              <li key={issue.id}>
-                <button
-                  type="button"
-                  onClick={() => onGo(issue)}
-                  className="flex w-full items-start gap-2 rounded-md px-2 py-2 text-left text-xs transition hover:bg-muted"
-                >
-                  {issue.level === "error" ? (
-                    <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-error-content" />
-                  ) : (
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-header" />
-                  )}
-                  <span className="min-w-0 flex-1 text-foreground">{issue.message}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <ScrollArea className="max-h-80 [&_[data-radix-scroll-area-viewport]>div]:!block">
+            <ul className="p-1.5">
+              {issues.map((issue) => (
+                <li key={issue.id}>
+                  <button
+                    type="button"
+                    onClick={() => onGo(issue)}
+                    className="flex w-full items-start gap-2 rounded-md px-2 py-2 text-left text-xs transition hover:bg-muted"
+                  >
+                    {issue.level === "error" ? (
+                      <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-error-content" />
+                    ) : (
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-header" />
+                    )}
+                    <span className="min-w-0 flex-1 text-foreground">{issue.message}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </ScrollArea>
         ) : (
           <div className="flex items-center gap-2 px-3 py-4 text-xs text-foreground">
             <CheckCircle2 className="h-4 w-4 text-success-content" /> No problems found.
@@ -186,41 +189,44 @@ export function HistoryButton({
         <div className="border-b border-border px-3 py-2.5">
           <div className="text-sm font-semibold">Earlier versions</div>
           <div className="text-xs text-muted-foreground">
-            Your work saves by itself. The last 10 versions are kept in this browser.
+            Snapshots are stored when you save manually. The last 10 versions are kept in this
+            browser.
           </div>
         </div>
         {versions.length ? (
-          <ul className="max-h-80 overflow-y-auto p-1.5">
-            {versions.map((version) => (
-              <li
-                key={version.versionId}
-                className="flex items-center gap-2 rounded-md px-2 py-1.5 text-xs hover:bg-muted"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium text-foreground">
-                    {new Date(version.updatedAt).toLocaleString(undefined, {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    })}
-                  </span>
-                  <span className="block truncate text-muted-foreground">
-                    {version.name} · {version.doc.sections.length} sections
-                  </span>
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-7 text-xs"
-                  onClick={() => onRestore(version)}
+          <ScrollArea className="max-h-80 [&_[data-radix-scroll-area-viewport]>div]:!block">
+            <ul className="p-1.5">
+              {versions.map((version) => (
+                <li
+                  key={version.versionId}
+                  className="flex items-center gap-2 rounded-md px-2 py-1.5 text-xs hover:bg-muted"
                 >
-                  Restore
-                </Button>
-              </li>
-            ))}
-          </ul>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium text-foreground">
+                      {new Date(version.updatedAt).toLocaleString(undefined, {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}
+                    </span>
+                    <span className="block truncate text-muted-foreground">
+                      {version.name} · {version.doc.sections.length} sections
+                    </span>
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 text-xs"
+                    onClick={() => onRestore(version)}
+                  >
+                    Restore
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </ScrollArea>
         ) : (
           <p className="px-3 py-4 text-xs text-muted-foreground">
-            No versions yet. One is kept each time the template is saved.
+            No versions yet. Click Save to store a snapshot of this template.
           </p>
         )}
       </PopoverContent>

@@ -28,21 +28,14 @@ import {
 } from "@/lib/email-builder";
 import { cn } from "@/lib/utils";
 import type { DragData, DropData } from "./dnd";
+import { useTemplateVariablesContext } from "./fields";
 import { LayoutGlyph } from "./palette";
 import { RichText } from "./rich-text";
 
 export type Selection = { kind: "block"; id: string } | { kind: "section"; id: string } | null;
 export type Device = "desktop" | "mobile";
 export type BlockAction =
-  | "duplicate"
-  | "copy"
-  | "paste"
-  | "copy-style"
-  | "paste-style"
-  | "save"
-  | "up"
-  | "down"
-  | "delete";
+  "duplicate" | "copy" | "paste" | "copy-style" | "paste-style" | "save" | "up" | "down" | "delete";
 
 interface CanvasActions {
   onSelect: (selection: Selection) => void;
@@ -628,6 +621,7 @@ function BlockView({
   });
   const editingText = selected && block.type === "text";
   const hidden = hiddenHere(block.hideOn, device);
+  const templateVariables = useTemplateVariablesContext();
   const latest = useRef(block);
   latest.current = block;
 
@@ -675,6 +669,7 @@ function BlockView({
         <RichText
           html={block.html}
           toolbarSlot={toolbarSlot}
+          variables={templateVariables}
           onChange={(html) => {
             const current = latest.current;
             if (current.type === "text") onChangeBlock({ ...current, html });

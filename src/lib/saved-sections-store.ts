@@ -1,12 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { z } from "zod";
-import {
-  blankDoc,
-  cloneSection,
-  newId,
-  normalizeDoc,
-  type Section,
-} from "@/lib/email-builder";
+import { blankDoc, cloneSection, newId, normalizeDoc, type Section } from "@/lib/email-builder";
 
 export interface SavedSection {
   id: string;

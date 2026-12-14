@@ -1,6 +1,8 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { z } from "zod";
 import { cloneDoc, normalizeDoc, type EmailDoc } from "@/lib/email-builder";
+import type { TemplateCategoryType, TemplateOriginType } from "@/lib/email-builder/template-api";
+import type { TemplateVariable } from "@/lib/email-builder/variables";
 
 export interface SavedTemplate {
   id: string;
@@ -11,6 +13,16 @@ export interface SavedTemplate {
   updatedAt: string;
   /** Older saved templates do not have this field and are treated as not favourite. */
   favorite?: boolean;
+  /** Template category: marketing, transactional, newsletter or lifecycle. */
+  type?: TemplateCategoryType;
+  /** Origin classification: custom or predefined. */
+  templateType?: TemplateOriginType;
+  /** Extracted variable keys used in this template. */
+  variables?: string[];
+  /** Custom user-defined variables with sample & fallback values. */
+  customVariables?: TemplateVariable[];
+  /** Latest rendered HTML snapshot matching the clean Template API schema. */
+  template?: string;
 }
 
 const STORAGE_KEY = "sajivan-mail.templates.v1";
@@ -21,6 +33,14 @@ function isEmailDoc(value: unknown): value is EmailDoc {
   return typeof doc.settings === "object" && doc.settings !== null && Array.isArray(doc.sections);
 }
 
+const customVariableSchema = z.object({
+  key: z.string(),
+  label: z.string(),
+  sampleValue: z.string(),
+  fallback: z.string(),
+  custom: z.boolean(),
+});
+
 const storedSchema = z.array(
   z.object({
     id: z.string(),
@@ -29,6 +49,11 @@ const storedSchema = z.array(
     preheader: z.string(),
     updatedAt: z.string(),
     favorite: z.boolean().optional(),
+    type: z.enum(["marketing", "transactional", "newsletter", "lifecycle"]).optional(),
+    templateType: z.enum(["custom", "predefined"]).optional(),
+    variables: z.array(z.string()).optional(),
+    customVariables: z.array(customVariableSchema).optional(),
+    template: z.string().optional(),
     doc: z.custom<EmailDoc>(isEmailDoc),
   }),
 );

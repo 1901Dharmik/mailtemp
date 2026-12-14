@@ -4,6 +4,7 @@ import type { Block, BlockType, Section } from "@/lib/email-builder";
 export type DragData =
   | { kind: "new-block"; type: BlockType; label: string }
   | { kind: "saved-block"; block: Block; label: string }
+  | { kind: "asset"; url: string; alt: string; label: string }
   | { kind: "new-section"; widths: number[]; preset?: string; label: string }
   | { kind: "saved-section"; section: Section; label: string }
   | { kind: "block"; id: string; label: string }

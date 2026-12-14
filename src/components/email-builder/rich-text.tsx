@@ -59,10 +59,15 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { mergeTags } from "@/lib/mock-data";
+import {
+  BUILTIN_VARIABLES,
+  formatVariableToken,
+  type TemplateVariable,
+} from "@/lib/email-builder/variables";
 import { cn } from "@/lib/utils";
 
 const extensions = [
@@ -158,8 +163,10 @@ interface RichTextProps {
   onChange: (html: string) => void;
   /** Where the formatting bar is shown. */
   toolbarSlot: HTMLElement | null;
-  /** Offer the email merge tags menu. Forms turn this off. */
+  /** Offer the email variables menu. Forms turn this off. */
   showMergeTags?: boolean;
+  /** Available template variables (built-in + custom). */
+  variables?: TemplateVariable[];
   /** Adds pictures, tables, quotes, code, highlights and text sizes. Emails keep the basic set. */
   full?: boolean;
 }
@@ -169,6 +176,7 @@ export function RichText({
   onChange,
   toolbarSlot,
   showMergeTags = true,
+  variables = BUILTIN_VARIABLES,
   full = false,
 }: RichTextProps) {
   const editor = useEditor({
@@ -197,7 +205,12 @@ export function RichText({
       <EditorContent editor={editor} />
       {editor && toolbarSlot
         ? createPortal(
-            <Toolbar editor={editor} showMergeTags={showMergeTags} full={full} />,
+            <Toolbar
+              editor={editor}
+              showMergeTags={showMergeTags}
+              variables={variables}
+              full={full}
+            />,
             toolbarSlot,
           )
         : null}
@@ -208,10 +221,12 @@ export function RichText({
 function Toolbar({
   editor,
   showMergeTags,
+  variables,
   full,
 }: {
   editor: Editor;
   showMergeTags: boolean;
+  variables: TemplateVariable[];
   full: boolean;
 }) {
   return (
@@ -496,19 +511,43 @@ function Toolbar({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" className="h-8 gap-1.5 px-2 text-xs">
-                <Braces className="h-3.5 w-3.5" /> Merge tags
+                <Braces className="h-3.5 w-3.5" /> Variables
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {mergeTags.map((m) => (
-                <DropdownMenuItem
-                  key={m.tag}
-                  onSelect={() => editor.chain().focus().insertContent(m.tag).run()}
-                >
-                  <span className="flex-1">{m.label}</span>
-                  <code className="text-[11px] text-muted-foreground">{m.tag}</code>
-                </DropdownMenuItem>
-              ))}
+            <DropdownMenuContent align="end" className="max-h-72 w-60 overflow-y-auto">
+              {variables.some((v) => v.custom) ? (
+                <>
+                  <DropdownMenuLabel className="text-[11px]">Custom variables</DropdownMenuLabel>
+                  {variables
+                    .filter((v) => v.custom)
+                    .map((v) => (
+                      <DropdownMenuItem
+                        key={v.key}
+                        onSelect={() =>
+                          editor.chain().focus().insertContent(formatVariableToken(v.key)).run()
+                        }
+                      >
+                        <span className="flex-1 truncate">{v.label}</span>
+                        <code className="text-[11px] text-muted-foreground">{`{{${v.key}}}`}</code>
+                      </DropdownMenuItem>
+                    ))}
+                  <DropdownMenuSeparator />
+                </>
+              ) : null}
+              <DropdownMenuLabel className="text-[11px]">Built-in variables</DropdownMenuLabel>
+              {variables
+                .filter((v) => !v.custom)
+                .map((v) => (
+                  <DropdownMenuItem
+                    key={v.key}
+                    onSelect={() =>
+                      editor.chain().focus().insertContent(formatVariableToken(v.key)).run()
+                    }
+                  >
+                    <span className="flex-1 truncate">{v.label}</span>
+                    <code className="text-[11px] text-muted-foreground">{`{{${v.key}}}`}</code>
+                  </DropdownMenuItem>
+                ))}
             </DropdownMenuContent>
           </DropdownMenu>
         </>

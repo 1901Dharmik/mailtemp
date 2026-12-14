@@ -78,18 +78,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Sajivan Mail — Email marketing suite" },
+      { title: "Email Template Builder" },
       {
         name: "description",
         content:
-          "Design, send and track beautiful marketing emails. Campaigns, audiences, templates, analytics and deliverability in one place.",
+          "Visual drag-and-drop email template builder with themes, variables, and React + Tailwind export.",
       },
-      { name: "author", content: "Sajivan" },
-      { property: "og:title", content: "Sajivan Mail — Email marketing suite" },
+      { property: "og:title", content: "Email Template Builder" },
       {
         property: "og:description",
         content:
-          "Design, send and track beautiful marketing emails. Campaigns, audiences, templates, analytics and deliverability in one place.",
+          "Visual drag-and-drop email template builder with themes, variables, and React + Tailwind export.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

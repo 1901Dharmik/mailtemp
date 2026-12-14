@@ -1,21 +1,22 @@
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 
-// The builder uses browser-only editing and storage, so it loads after the page reaches the browser.
 const EmailBuilder = lazy(() => import("@/components/email-builder/builder"));
 
 export const Route = createFileRoute("/templates_/$templateId/edit")({
   head: () => ({
     meta: [
-      { title: "Template builder · Sajivan Mail" },
+      { title: "Edit Template · Email Builder" },
       {
         name: "description",
-        content: "Drag-and-drop email template builder with rich text, merge tags and audience previews.",
+        content:
+          "Drag-and-drop email template builder with themes, variables, and React + Tailwind export.",
       },
-      { property: "og:title", content: "Template builder · Sajivan Mail" },
+      { property: "og:title", content: "Edit Template · Email Builder" },
       {
         property: "og:description",
-        content: "Drag-and-drop email template builder with rich text, merge tags and audience previews.",
+        content:
+          "Drag-and-drop email template builder with themes, variables, and React + Tailwind export.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/templates_/$templateId/edit")({
 function BuilderLoading() {
   return (
     <div className="flex h-screen items-center justify-center bg-muted text-sm text-muted-foreground">
-      Loading the template builder…
+      Loading the email builder…
     </div>
   );
 }

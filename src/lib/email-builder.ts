@@ -1321,7 +1321,11 @@ export const BOX_VARIATIONS: BlockVariation[] = [
       boxRadius: 8,
     }),
   },
-  { id: "soft", label: "Soft", apply: () => ({ ...plainBox, background: "#f3f4f6", boxRadius: 12 }) },
+  {
+    id: "soft",
+    label: "Soft",
+    apply: () => ({ ...plainBox, background: "#f3f4f6", boxRadius: 12 }),
+  },
 ];
 
 function buttonAccent(block: Block): string {
@@ -1373,12 +1377,24 @@ const TYPE_VARIATIONS: Partial<Record<BlockType, BlockVariation[]>> = {
     {
       id: "display",
       label: "Display",
-      apply: () => ({ fontSize: 40, weight: 800, letterSpacing: 0, uppercase: false, lineHeight: 1.1 }),
+      apply: () => ({
+        fontSize: 40,
+        weight: 800,
+        letterSpacing: 0,
+        uppercase: false,
+        lineHeight: 1.1,
+      }),
     },
     {
       id: "eyebrow",
       label: "Small caps",
-      apply: () => ({ fontSize: 13, weight: 700, letterSpacing: 2, uppercase: true, lineHeight: 1.3 }),
+      apply: () => ({
+        fontSize: 13,
+        weight: 700,
+        letterSpacing: 2,
+        uppercase: true,
+        lineHeight: 1.3,
+      }),
     },
   ],
   divider: [
@@ -1599,10 +1615,10 @@ export function safeUrl(url: string): string {
   return "#";
 }
 
-/** Image sources: web links and uploaded pictures only. */
+/** Image sources: web links, local app assets, and uploaded pictures only. */
 function safeImage(url: string): string {
   const value = url.trim();
-  return /^(https?:\/\/|data:image\/)/i.test(value) ? escapeHtml(value) : "";
+  return /^(https?:\/\/|data:image\/|\/(?!\/))/i.test(value) ? escapeHtml(value) : "";
 }
 
 /** Adds inline styles to the tags the text editor produces, as email clients ignore stylesheets. */
@@ -1889,9 +1905,7 @@ export function renderBlockHtml(
   if (phone && "align" in block && block.mobileAlign)
     block = { ...block, align: block.mobileAlign } as Block;
   const mobileClass =
-    !canvas &&
-    (block.type === "heading" || block.type === "text") &&
-    block.mobileFontSize > 0
+    !canvas && (block.type === "heading" || block.type === "text") && block.mobileFontSize > 0
       ? mobileTextClass(block)
       : "";
   const inner = blockInner(block, settings, canvas, options.mobile ?? false, mobileClass);
@@ -2325,6 +2339,8 @@ export const MERGE_TAGS = [
   "phone",
   "city",
   "company",
+  "order_id",
+  "discount_code",
   "unsubscribe_url",
 ];
 export const SUBJECT_MAX = 60;
@@ -2362,8 +2378,12 @@ export function contrastRatio(foreground: string, background: string): number | 
 /** Problems to fix before the email goes out: errors first, then warnings. */
 export function checkEmail(
   doc: EmailDoc,
-  meta: { subject: string; preheader: string },
+  meta: { subject: string; preheader: string; extraVariables?: string[] },
 ): EmailIssue[] {
+  const allowedTags = new Set([
+    ...MERGE_TAGS,
+    ...(meta.extraVariables ?? []).map((v) => v.toLowerCase()),
+  ]);
   const issues: EmailIssue[] = [];
   const add = (level: EmailIssue["level"], message: string, target: EmailIssue["target"]) =>
     issues.push({ id: `${issues.length}`, level, message, target });
@@ -2379,9 +2399,7 @@ export function checkEmail(
   if (!meta.preheader.trim()) add("warning", "Add preview text so inboxes show a summary.", email);
 
   const contexts = doc.sections.flatMap((section) =>
-    section.columns.flatMap((column) =>
-      column.blocks.map((block) => ({ block, section, column })),
-    ),
+    section.columns.flatMap((column) => column.blocks.map((block) => ({ block, section, column }))),
   );
   const blocks = contexts.map((context) => context.block);
   if (!blocks.length) add("error", "The email is empty. Add at least one element.", email);
@@ -2449,20 +2467,25 @@ export function checkEmail(
     if (block.type === "heading" || block.type === "text") {
       // Gradients and image backgrounds vary across the element, so do not report a guessed ratio.
       if (!block.gradientTo && !section.gradientTo && !section.backgroundImage) {
-        const background = [block.background, column.background, section.background, doc.settings.contentBackground].find(
-          (color) => /^#[0-9a-f]{6}$/i.test(color),
-        );
+        const background = [
+          block.background,
+          column.background,
+          section.background,
+          doc.settings.contentBackground,
+        ].find((color) => /^#[0-9a-f]{6}$/i.test(color));
         if (background) contrastWarning(block.color, background, `${name} text`);
       }
     }
 
     const unknown = new Set<string>();
-    for (const match of JSON.stringify(block).matchAll(/\{\{\s*([a-z_]+)\s*\}\}/gi)) {
+    for (const match of JSON.stringify(block).matchAll(
+      /\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}/gi,
+    )) {
       const tag = match[1]?.toLowerCase();
-      if (tag && !MERGE_TAGS.includes(tag)) unknown.add(tag);
+      if (tag && !allowedTags.has(tag)) unknown.add(tag);
     }
     if (unknown.size)
-      add("error", `Unknown merge tag: ${[...unknown].map((tag) => `{{${tag}}}`).join(", ")}.`, at);
+      add("error", `Unknown variable: ${[...unknown].map((tag) => `{{${tag}}}`).join(", ")}.`, at);
   }
 
   if (blocks.length && !JSON.stringify(doc).includes("{{unsubscribe_url}}"))
